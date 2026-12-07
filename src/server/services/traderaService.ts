@@ -30,31 +30,30 @@ function matchSetNumber(title: string, setNum: string): boolean {
 /**
  * Picks the best available image URL for an item.
  * Tradera provides multiple formats; we prefer "normal" (largest), then "gallery"/"medium",
- * then "thumb", and finally fall back to ThumbnailLink.
+ * then "thumb", and finally fall back to thumbnailLink.
  */
 function pickBestImageUrl(item: TraderaSearchItem): string | undefined {
-  const links = item.ImageLinks?.ImageLink;
-  const arr = Array.isArray(links) ? links : links ? [links] : [];
+  const arr = item.imageLinks ?? [];
 
   // 1) Best: highest resolution
-  const normal = arr.find((l) => l.Format === "normal")?.Url;
+  const normal = arr.find((l) => l.format === "normal")?.url;
   if (normal) return normal;
 
   // 2) Next best
   const galleryOrMedium = arr.find(
-    (l) => l.Format === "gallery" || l.Format === "medium"
-  )?.Url;
+    (l) => l.format === "gallery" || l.format === "medium"
+  )?.url;
   if (galleryOrMedium) return galleryOrMedium;
 
   // 3) Low-res fallback
-  const thumb = arr.find((l) => l.Format === "thumb")?.Url;
+  const thumb = arr.find((l) => l.format === "thumb")?.url;
 
   // 4) Final fallback from Tradera
-  const fallback = thumb ?? item.ThumbnailLink;
+  const fallback = thumb ?? item.thumbnailLink;
   if (!fallback) return undefined;
 
   // If fallback is a thumbs-ish URL, try to upgrade it to the larger "images" version.
-  return item.ThumbnailLink;
+  return item.thumbnailLink;
 }
 
 export async function getTraderaAuctionsBySetNum(
@@ -154,30 +153,30 @@ export async function getTraderaAuctionsBySetNum(
 
   // Filter items to only those matching the set number in title or description
   const filteredItems = items.filter((it) => {
-    const haystack = `${it.ShortDescription ?? ""} ${it.LongDescription ?? ""}`;
+    const haystack = `${it.shortDescription ?? ""} ${it.longDescription ?? ""}`;
     return matchSetNumber(haystack, setNum);
   });
 
-  // Map raw Tradera SearchService items (parsed from SOAP XML) into internal model.
+  // Map items from the Tradera REST API (v4) into our internal model.
   // Keep the fields the UI needs and normalize types (strings -> numbers, optional fields -> undefined).
   // Skip invalid entries (missing id/title/url) to avoid rendering broken links.
   const auctions: TraderaAuction[] = filteredItems
     .map((it) => {
-      const id = it.Id != null ? String(it.Id) : "";
-      const title = it.ShortDescription ?? "";
-      const url = it.ItemUrl ?? "";
+      const id = it.id != null ? String(it.id) : "";
+      const title = it.shortDescription ?? "";
+      const url = it.itemUrl ?? "";
 
       if (!id || !title || !url) return null;
 
-      const maxBid = it.MaxBid != null ? Number(it.MaxBid) : undefined;
+      const maxBid = it.maxBid != null ? Number(it.maxBid) : undefined;
       const buyItNowPrice =
-        it.BuyItNowPrice != null ? Number(it.BuyItNowPrice) : undefined;
+        it.buyItNowPrice != null ? Number(it.buyItNowPrice) : undefined;
 
       const auction: TraderaAuction = {
         id,
         title,
         url,
-        endDate: it.EndDate ? String(it.EndDate) : undefined,
+        endDate: it.endDate ? String(it.endDate) : undefined,
         buyItNowPrice,
         maxBid,
         price: maxBid ?? buyItNowPrice,
