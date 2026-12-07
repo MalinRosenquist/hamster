@@ -1,15 +1,11 @@
 export type TraderaSearchItem = {
-  Id?: string | number;
-  ShortDescription?: string;
-  LongDescription?: string;
-  ItemUrl?: string;
-  ThumbnailLink?: string;
-  ImageLinks?: {
-    ImageLink?:
-      | { Url?: string; Format?: string }
-      | { Url?: string; Format?: string }[];
-  };
-  EndDate?: string;
-  MaxBid?: string | number;
-  BuyItNowPrice?: string | number;
+  id?: number;
+  shortDescription?: string;
+  longDescription?: string;
+  itemUrl?: string;
+  thumbnailLink?: string;
+  imageLinks?: { url?: string; format?: string }[];
+  endDate?: string;
+  maxBid?: number;
+  buyItNowPrice?: number;
 };
